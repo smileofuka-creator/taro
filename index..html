@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0716" />
+    <title>Сэлэнгэ · Таро</title>
+
+    <style>
+      :root {
+        --bg: #0b0716;
+        --bg2: #130c28;
+        --ink: #ece6ff;
+        --ink-soft: #b8aede;
+        --ink-dim: #7d72a6;
+        --gold: #e3c179;
+        --gold-deep: #b8923f;
+        --violet: #7b5cd6;
+        --violet-glow: #9d7bff;
+        --rose: #c98fb0;
+        --line: rgba(227, 193, 121, 0.18);
+        --card-bg: rgba(28, 19, 52, 0.72);
+        --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+        --serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+        --display: "Marcellus", "Palatino Linotype", "Times New Roman", serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: var(--serif);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 18px;
+        line-height: 1.55;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Од тэнгэрийн дэвсгэр */
+      #sky {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background: radial-gradient(
+          ellipse 120% 80% at 50% -10%,
+          #1d1340 0%,
+          var(--bg2) 38%,
+          var(--bg) 78%
+        );
+      }
+      #stars {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.9;
+      }
+      .glow-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.4;
+      }
+      .orb1 {
+        width: 340px;
+        height: 340px;
+        background: var(--violet);
+        top: -80px;
+        right: -60px;
+        animation: float1 18s ease-in-out infinite;
+      }
+      .orb2 {
+        width: 280px;
+        height: 280px;
+        background: var(--gold-deep);
+        bottom: 10%;
+        left: -100px;
+        opacity: 0.25;
+        animation: float2 22s ease-in-out infinite;
+      }
+      @keyframes float1 {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(-30px, 40px);
+        }
+      }
+      @keyframes float2 {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(40px, -30px);
+        }
+      }
+
+      .app {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0 20px 120px;
+        position: relative;
+        min-height: 100vh;
+      }
+
+      /* Толгой */
+      header {
+        text-align: center;
+        padding: 38px 0 8px;
+      }
+      .brand {
+        font-family: var(--display);
+        font-size: 13px;
+        letter-spacing: 0.42em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0.85;
+      }
+      .brand-sub {
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        color: var(--ink-dim);
+        margin-top: 6px;
+        text-transform: uppercase;
+      }
+      .moon {
+        width: 46px;
+        height: 46px;
+        margin: 0 auto 14px;
+        display: block;
+      }
+
+      /* Дэлгэц шилжилт */
+      .screen {
+        display: none;
+        animation: fadeUp 0.5s ease both;
+      }
+      .screen.active {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Гол цэс */
+      .greeting {
+        text-align: center;
+        margin: 30px 0 26px;
+      }
+      .greeting h1 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 32px;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+      .greeting p {
+        color: var(--ink-soft);
+        font-size: 18px;
+        font-style: italic;
+      }
+
+      .menu {
+        display: grid;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .menu-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 24px;
+        border-radius: 18px;
+        cursor: pointer;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(10px);
+        transition:
+          transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+          border-color 0.35s,
+          box-shadow 0.35s;
+        overflow: hidden;
+      }
+      .menu-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent,
+          rgba(157, 123, 255, 0.07)
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .menu-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(227, 193, 121, 0.45);
+        box-shadow: var(--shadow);
+      }
+      .menu-card:hover::before {
+        opacity: 1;
+      }
+      .menu-ic {
+        font-size: 30px;
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(157, 123, 255, 0.25),
+          rgba(227, 193, 121, 0.08)
+        );
+        border: 1px solid var(--line);
+      }
+      .menu-tx h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 21px;
+        margin-bottom: 2px;
+      }
+      .menu-tx p {
+        font-size: 15px;
+        color: var(--ink-dim);
+        line-height: 1.4;
+      }
+
+      /* Товч */
+      .btn {
+        font-family: var(--display);
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        padding: 13px 26px;
+        border-radius: 40px;
+        border: 1px solid var(--gold-deep);
+        background: transparent;
+        color: var(--gold);
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .btn:hover {
+        background: rgba(227, 193, 121, 0.12);
+        box-shadow: 0 0 24px -6px var(--gold-deep);
+      }
+      .btn-fill {
+        background: linear-gradient(135deg, var(--violet), var(--violet-glow));
+        border-color: transparent;
+        color: #fff;
+      }
+      .btn-fill:hover {
+        box-shadow: 0 0 30px -6px var(--violet-glow);
+      }
+      .btn-ghost {
+        border-color: var(--line);
+        color: var(--ink-soft);
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.04);
+        box-shadow: none;
+      }
+      .back {
+        background: none;
+        border: none;
+        color: var(--ink-dim);
+        font-family: var(--serif);
+        font-size: 16px;
+        cursor: pointer;
+        padding: 8px 0;
+        margin: 18px 0 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.25s;
+      }
+      .back:hover {
+        color: var(--gold);
+      }
+
+      .section-title {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 27px;
+        text-align: center;
+        margin: 6px 0 4px;
+      }
+      .section-sub {
+        text-align: center;
+        color: var(--ink-soft);
+        font-style: italic;
+        margin-bottom: 26px;
+        font-size: 17px;
+      }
+
+      /* Хөзөр визуал */
+      .deck-area {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: center;
+        margin: 18px 0;
+      }
+      .tarot-card {
+        width: 150px;
+        aspect-ratio: 5/8.6;
+        border-radius: 14px;
+        position: relative;
+        cursor: pointer;
+        perspective: 1200px;
+      }
+      .tc-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.9s cubic-bezier(0.4, 0.2, 0.2, 1);
+        transform-style: preserve-3d;
+      }
+      .tarot-card.flipped .tc-inner {
+        transform: rotateY(180deg);
+      }
+      .tc-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+        backface-visibility: hidden;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .tc-back {
+        background:
+          repeating-linear-gradient(
+            45deg,
+            rgba(227, 193, 121, 0.06) 0 8px,
+            transparent 8px 16px
+          ),
+          radial-gradient(circle at 50% 40%, #2a1d52, #150e2c);
+        display: grid;
+        place-items: center;
+      }
+      .tc-back-mark {
+        font-size: 34px;
+        color: var(--gold);
+        opacity: 0.7;
+        filter: drop-shadow(0 0 10px var(--gold-deep));
+      }
+      .tc-front {
+        background: linear-gradient(160deg, #241846, #160f2e);
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        padding: 12px 11px;
+        text-align: center;
+      }
+      .tc-front.reversed .tc-glyph,
+      .tc-front.reversed .tc-name {
+        transform: rotate(180deg);
+      }
+      .tc-glyph {
+        font-size: 38px;
+        margin: auto 0 8px;
+        filter: drop-shadow(0 0 14px rgba(157, 123, 255, 0.5));
+        color: var(--gold);
+      }
+      .tc-name {
+        font-family: var(--display);
+        font-size: 14px;
+        line-height: 1.2;
+        color: var(--gold);
+        padding: 0 2px;
+      }
+      .tc-pos {
+        font-size: 12px;
+        color: var(--ink-dim);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-top: auto;
+        padding-top: 6px;
+      }
+      .tc-rev-tag {
+        font-size: 11px;
+        color: var(--rose);
+        margin-top: 5px;
+        letter-spacing: 0.05em;
+      }
+      .card-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+      }
+      .card-slot .slot-label {
+        font-size: 13px;
+        color: var(--ink-dim);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* Сонголтын grid */
+      .choice-grid {
+        display: grid;
+        gap: 13px;
+        margin-top: 8px;
+      }
+      .choice {
+        padding: 18px 22px;
+        border-radius: 15px;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        cursor: pointer;
+        transition: all 0.3s;
+        backdrop-filter: blur(8px);
+      }
+      .choice:hover {
+        border-color: rgba(227, 193, 121, 0.4);
+        transform: translateX(4px);
+      }
+      .choice h4 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 20px;
+        margin-bottom: 3px;
+      }
+      .choice p {
+        font-size: 15px;
+        color: var(--ink-dim);
+        line-height: 1.4;
+      }
+      .choice .cnt {
+        float: right;
+        color: var(--gold);
+        font-size: 14px;
+        opacity: 0.7;
+      }
+
+      /* Тайлбарын блок */
+      .reading-out {
+        margin-top: 26px;
+      }
+      .read-card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 18px;
+        backdrop-filter: blur(10px);
+        animation: fadeUp 0.6s both;
+      }
+      .rc-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 6px;
+      }
+      .rc-glyph {
+        font-size: 30px;
+      }
+      .rc-pos {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0.8;
+      }
+      .rc-name {
+        font-family: var(--display);
+        font-size: 23px;
+      }
+      .rc-name .rev {
+        font-size: 14px;
+        color: var(--rose);
+        font-style: italic;
+        margin-left: 8px;
+      }
+      .rc-keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 12px 0 14px;
+      }
+      .key {
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 30px;
+        background: rgba(157, 123, 255, 0.13);
+        border: 1px solid rgba(157, 123, 255, 0.25);
+        color: var(--ink-soft);
+      }
+      .rc-text {
+        color: var(--ink-soft);
+        line-height: 1.7;
+        font-size: 17px;
+      }
+      .rc-desc {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-style: italic;
+        color: var(--ink-dim);
+        font-size: 15px;
+      }
+
+      /* Асуултын хэсэг */
+      .q-box {
+        margin: 8px 0 22px;
+      }
+      .q-input {
+        width: 100%;
+        padding: 16px 18px;
+        border-radius: 14px;
+        background: rgba(13, 8, 28, 0.6);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 17px;
+        resize: vertical;
+        min-height: 84px;
+      }
+      .q-input:focus {
+        outline: none;
+        border-color: var(--violet-glow);
+        box-shadow: 0 0 0 3px rgba(157, 123, 255, 0.15);
+      }
+      .q-input::placeholder {
+        color: var(--ink-dim);
+      }
+
+      /* Сурах хэсэг */
+      .learn-list {
+        display: grid;
+        gap: 12px;
+      }
+      .lesson {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        overflow: hidden;
+        backdrop-filter: blur(8px);
+      }
+      .lesson-h {
+        padding: 18px 22px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.25s;
+      }
+      .lesson-h:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .lesson-h h4 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 19px;
+      }
+      .lesson-h .arrow {
+        color: var(--gold);
+        transition: transform 0.3s;
+      }
+      .lesson.open .arrow {
+        transform: rotate(90deg);
+      }
+      .lesson-body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.45s ease;
+      }
+      .lesson.open .lesson-body {
+        max-height: 1600px;
+      }
+      .lesson-inner {
+        padding: 0 22px 22px;
+        color: var(--ink-soft);
+        line-height: 1.7;
+      }
+      .lesson-inner h5 {
+        font-family: var(--display);
+        color: var(--gold);
+        margin: 16px 0 6px;
+        font-size: 17px;
+        font-weight: 400;
+      }
+      .lesson-inner ul {
+        margin: 8px 0 8px 20px;
+      }
+      .lesson-inner li {
+        margin: 5px 0;
+      }
+      .spread-diagram {
+        display: grid;
+        gap: 8px;
+        margin: 14px 0;
+        justify-content: center;
+      }
+
+      /* Камер / зураг таних */
+      .scan-zone {
+        border: 1.5px dashed var(--line);
+        border-radius: 18px;
+        padding: 36px 24px;
+        text-align: center;
+        background: var(--card-bg);
+        backdrop-filter: blur(8px);
+        transition: border-color 0.3s;
+      }
+      .scan-zone.drag {
+        border-color: var(--violet-glow);
+        background: rgba(157, 123, 255, 0.06);
+      }
+      .scan-ic {
+        font-size: 46px;
+        margin-bottom: 12px;
+        opacity: 0.8;
+      }
+      .scan-zone p {
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      .scan-zone .hint {
+        font-size: 14px;
+        color: var(--ink-dim);
+      }
+      #preview {
+        max-width: 220px;
+        border-radius: 14px;
+        margin: 16px auto 0;
+        display: none;
+        border: 1px solid var(--line);
+      }
+      .scan-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .match-list {
+        margin-top: 8px;
+      }
+      .match-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.25s;
+      }
+      .match-item:hover {
+        border-color: var(--gold-deep);
+        transform: translateX(4px);
+      }
+      .match-item .mi-glyph {
+        font-size: 26px;
+      }
+      .match-item .mi-name {
+        font-family: var(--display);
+        font-size: 18px;
+      }
+      .match-item .mi-en {
+        font-size: 13px;
+        color: var(--ink-dim);
+      }
+
+      /* Хайлт */
+      .search-bar {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 40px;
+        background: rgba(13, 8, 28, 0.6);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 16px;
+        margin-bottom: 18px;
+      }
+      .search-bar:focus {
+        outline: none;
+        border-color: var(--violet-glow);
+      }
+      .lib-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 12px;
+      }
+      .lib-card {
+        aspect-ratio: 5/8.6;
+        border-radius: 11px;
+        background: linear-gradient(160deg, #241846, #160f2e);
+        border: 1px solid var(--line);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        text-align: center;
+        transition: all 0.3s;
+      }
+      .lib-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--gold-deep);
+        box-shadow: var(--shadow);
+      }
+      .lib-card .lc-glyph {
+        font-size: 26px;
+        margin-bottom: 6px;
+        filter: drop-shadow(0 0 8px rgba(157, 123, 255, 0.4));
+      }
+      .lib-card .lc-name {
+        font-family: var(--display);
+        font-size: 12px;
+        line-height: 1.15;
+        color: var(--gold);
+      }
+
+      /* Modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(6, 4, 14, 0.78);
+        backdrop-filter: blur(6px);
+      }
+      .modal.show {
+        display: flex;
+        animation: fadeUp 0.3s both;
+      }
+      .modal-box {
+        background: linear-gradient(165deg, #1e1540, #130c28);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        max-width: 480px;
+        width: 100%;
+        max-height: 84vh;
+        overflow-y: auto;
+        padding: 30px 28px;
+        box-shadow: var(--shadow);
+        position: relative;
+      }
+      .modal-close {
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        background: none;
+        border: none;
+        color: var(--ink-dim);
+        font-size: 26px;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .modal-close:hover {
+        color: var(--gold);
+      }
+
+      /* Loader */
+      .spinner {
+        width: 36px;
+        height: 36px;
+        margin: 20px auto;
+        border: 2px solid var(--line);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .thinking {
+        text-align: center;
+        color: var(--ink-dim);
+        font-style: italic;
+        padding: 10px;
+      }
+
+      .divider {
+        text-align: center;
+        color: var(--gold);
+        opacity: 0.5;
+        margin: 22px 0;
+        letter-spacing: 0.5em;
+      }
+      .center {
+        text-align: center;
+      }
+      .mt {
+        margin-top: 20px;
+      }
+      small.note {
+        display: block;
+        color: var(--ink-dim);
+        font-size: 13px;
+        text-align: center;
+        margin-top: 14px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 560px) {
+        body {
+          font-size: 17px;
+        }
+        .greeting h1 {
+          font-size: 27px;
+        }
+        .tarot-card {
+          width: 128px;
+        }
+        .deck-area {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sky"></div>
+    <canvas id="stars"></canvas>
+    <div class="glow-orb orb1"></div>
+    <div class="glow-orb orb2"></div>
+
+    <div class="app">
+      <header>
+        <svg class="moon" viewBox="0 0 100 100" fill="none">
+          <circle
+            cx="50"
+            cy="50"
+            r="40"
+            stroke="#e3c179"
+            stroke-width="1.5"
+            opacity=".5"
+          />
+          <path
+            d="M62 18a40 40 0 100 64 32 32 0 010-64z"
+            fill="#e3c179"
+            opacity=".9"
+          />
+          <circle cx="50" cy="8" r="1.6" fill="#e3c179" />
+          <circle cx="88" cy="38" r="1.3" fill="#e3c179" />
+          <circle cx="14" cy="60" r="1.3" fill="#e3c179" />
+        </svg>
+        <div class="brand">Сэлэнгэ</div>
+        <div class="brand-sub">Таро ба зөн совин</div>
+      </header>
+
+      <!-- ГОЛ ЦЭС -->
+      <section id="screen-home" class="screen active">
+        <div class="greeting">
+          <h1 id="greet-title">Тавтай морил</h1>
+          <p id="greet-sub">Өнөөдөр хөзөр чамд юу хэлэх вэ?</p>
+        </div>
+        <div class="menu">
+          <div class="menu-card" onclick="App.go('daily')">
+            <div class="menu-ic">☀</div>
+            <div class="menu-tx">
+              <h3>Өдрийн хөзөр</h3>
+              <p>Өнөөдрийн чиглэл, нэг хөзрийн мессеж</p>
+            </div>
+          </div>
+          <div class="menu-card" onclick="App.go('ask')">
+            <div class="menu-ic">✦</div>
+            <div class="menu-tx">
+              <h3>Асуулт асуух</h3>
+              <p>Сэтгэлээ нээгээд асуултаа таро-д тавь</p>
+            </div>
+          </div>
+          <div class="menu-card" onclick="App.go('scan')">
+            <div class="menu-ic">⬡</div>
+            <div class="menu-tx">
+              <h3>Хөзрөө таних</h3>
+              <p>Биет хөзрийнхөө зургийг аваад тайлбарыг үз</p>
+            </div>
+          </div>
+          <div class="menu-card" onclick="App.go('learn')">
+            <div class="menu-ic">❋</div>
+            <div class="menu-tx">
+              <h3>Таро сурах</h3>
+              <p>Хэрхэн байрлуулах, унших, тайлах гарын авлага</p>
+            </div>
+          </div>
+          <div class="menu-card" onclick="App.go('library')">
+            <div class="menu-ic">☾</div>
+            <div class="menu-tx">
+              <h3>Хөзрийн сан</h3>
+              <p>78 хөзрийн бүрэн утга, тайлбар</p>
+            </div>
+          </div>
+        </div>
+        <small class="note"
+          >Таро бол өөрийгөө эргэцүүлэх хэрэгсэл. Хариултыг чи өөрөө
+          бүтээнэ.</small
+        >
+      </section>
+
+      <!-- ӨДРИЙН ХӨЗӨР -->
+      <section id="screen-daily" class="screen">
+        <button class="back" onclick="App.go('home')">‹ Буцах</button>
+        <div class="section-title">Өдрийн хөзөр</div>
+        <div class="section-sub" id="daily-date"></div>
+        <div class="deck-area" id="daily-deck"></div>
+        <div class="center" id="daily-cta">
+          <button class="btn btn-fill" onclick="App.drawDaily()">
+            Хөзрөө татах
+          </button>
+        </div>
+        <div class="reading-out" id="daily-out"></div>
+      </section>
+
+      <!-- АСУУЛТ -->
+      <section id="screen-ask" class="screen">
+        <button class="back" onclick="App.go('home')">‹ Буцах</button>
+        <div class="section-title">Таро-с асуух</div>
+        <div class="section-sub">Асуултаа бичээд зарлаа сонго</div>
+        <div class="q-box">
+          <textarea
+            id="ask-q"
+            class="q-input"
+            placeholder="Жишээ: Одоогийн ажилдаа би хэрхэн хандвал зөв бэ?"
+          ></textarea>
+        </div>
+        <div id="ask-spreads" class="choice-grid"></div>
+        <div class="deck-area" id="ask-deck"></div>
+        <div class="reading-out" id="ask-out"></div>
+      </section>
+
+      <!-- ХӨЗӨР ТАНИХ -->
+      <section id="screen-scan" class="screen">
+        <button class="back" onclick="App.go('home')">‹ Буцах</button>
+        <div class="section-title">Хөзрөө таних</div>
+        <div class="section-sub">
+          Биет хөзрийнхөө зургийг аваад тайлбарыг нь үз
+        </div>
+        <div class="scan-zone" id="scan-zone">
+          <div class="scan-ic">⬡</div>
+          <p>Зураг авах эсвэл оруулах</p>
+          <span class="hint">Камераар авах, эсвэл зургийн файл сонгох</span>
+          <img id="preview" alt="preview" />
+          <input
+            type="file"
+            id="scan-file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+        </div>
+        <div class="scan-actions">
+          <button
+            class="btn btn-fill"
+            onclick="document.getElementById('scan-file').click()"
+          >
+            📷 Зураг авах / сонгох
+          </button>
+        </div>
+        <div id="scan-result"></div>
+        <div class="divider">⁘</div>
+        <p class="center" style="color: var(--ink-soft); font-size: 15px">
+          Эсвэл нэрээр нь хайж сонго:
+        </p>
+        <input
+          class="search-bar mt"
+          id="scan-search"
+          placeholder="Хөзрийн нэр бичих... (ж: Тэнэг, Аяга, Од)"
+        />
+        <div class="match-list" id="scan-matches"></div>
+        <small class="note"
+          >Одоогоор гар сонголт ажиллана. Камерын автомат таних (Google Cloud
+          Vision) дараагийн хувилбарт нэмэгдэнэ.</small
+        >
+      </section>
+
+      <!-- СУРАХ -->
+      <section id="screen-learn" class="screen">
+        <button class="back" onclick="App.go('home')">‹ Буцах</button>
+        <div class="section-title">Таро сурах</div>
+        <div class="section-sub">Эхлэгчээс эхлээд зарал тавих хүртэл</div>
+        <div class="learn-list" id="learn-list"></div>
+      </section>
+
+      <!-- САН -->
+      <section id="screen-library" class="screen">
+        <button class="back" onclick="App.go('home')">‹ Буцах</button>
+        <div class="section-title">Хөзрийн сан</div>
+        <div class="section-sub">78 хөзрийн бүрэн утга</div>
+        <input
+          class="search-bar"
+          id="lib-search"
+          placeholder="Хайх... (нэр, түлхүүр үг)"
+        />
+        <div class="lib-grid" id="lib-grid"></div>
+      </section>
+    </div>
+
+    <!-- Modal -->
+    <div
+      class="modal"
+      id="modal"
+      onclick="if (event.target === this) App.closeModal();"
+    >
+      <div class="modal-box" id="modal-box"></div>
+    </div>
+
+    <script>
+      (function () {
+        // Таро 78 хөзрийн бүрэн өгөгдлийн сан (Rider-Waite уламжлал)
+        // Монгол хэл дээр: утга (босоо/урвуу), түлхүүр үг, тайлбар, дүрсний тайлбар
+
+        const MAJOR_ARCANA = [
+          {
+            id: 0,
+            name: "Тэнэг",
+            en: "The Fool",
+            arcana: "major",
+            num: 0,
+            element: "Агаар",
+            keywords: ["шинэ эхлэл", "гэнэн цайлган", "аялал", "эрсдэл"],
+            upright:
+              "Шинэ эхлэл, аяллын эхлэл, гэнэн цайлган итгэл. Тэнэг бол үл мэдэгдэх рүү алхам хийх зориг. Аливаад нээлттэй, чөлөөт сэтгэлээр хандах, өмнөх таамаглалаа орхих цаг.",
+            reversed:
+              "Хайхрамжгүй байдал, эрсдэлийг үл тооцох, болгоомжгүй шийдвэр. Айдсаас болж алхам хийж чадахгүй байх, эсвэл хэт бодлогогүй гүйх.",
+            desc: "Залуу аялагч хадны ирмэг дээр зогсож, цайвар ногоон ертөнцийг харна. Цагаан нохой хажууд нь үсэрнэ — зөн совин ба хамгаалалт.",
+          },
+          {
+            id: 1,
+            name: "Илбэчин",
+            en: "The Magician",
+            arcana: "major",
+            num: 1,
+            element: "Буд",
+            keywords: ["илрэл", "ур чадвар", "хүсэл зориг", "нөөц бололцоо"],
+            upright:
+              "Чи бүх хэрэгслээ гартаа атгасан. Хүсэл зоригоо бодит болгох хүч, ур чадвар, төвлөрөл. Дотоод болон гадаад нөөцөө нэгтгэн зорилгодоо хүрэх цаг.",
+            reversed:
+              "Авьяасаа дэмий үрэх, заль мэх, өөрийгөө хуурах. Зорилгогүй эрч хүч, эсвэл чадвараа дутуу үнэлэх.",
+            desc: "Илбэчин нэг гараа тэнгэр рүү, нөгөөг газар руу заана — 'дээр шигээ доор нь'. Ширээн дээр дөрвөн махбодын бэлгэдэл.",
+          },
+          {
+            id: 2,
+            name: "Дээд тахилч эм",
+            en: "The High Priestess",
+            arcana: "major",
+            num: 2,
+            element: "Сар",
+            keywords: ["зөн совин", "нууц", "далд ухамсар", "оюун"],
+            upright:
+              "Зөн совиндоо итгэ. Далд мэдлэг, нууц, дотоод дуу хоолой. Чимээгүй байдалд хариулт нуугдаж байна. Эмэгтэйлэг, хүлээн авах энерги.",
+            reversed:
+              "Дотоод дуугаа үл сонсох, нууц илчлэгдэх, гадаад дуу чимээнд автах. Зөн совингоосоо тасрах.",
+            desc: "Хоёр багана (Боаз ба Иахин) хооронд сууж, гарт нь Тора ороомог. Ард нь далдалсан хөшиг — далд мэдлэгийн босго.",
+          },
+          {
+            id: 3,
+            name: "Хатан хаан",
+            en: "The Empress",
+            arcana: "major",
+            num: 3,
+            element: "Сугар",
+            keywords: ["элбэг дэлбэг", "эх хайр", "бүтээл", "байгаль"],
+            upright:
+              "Үржил шим, эх хайр, элбэг дэлбэг байдал. Бүтээлч энерги цэцэглэж байна. Биеэ, мэдрэмжээ, бусдыг халамжлах. Бэлгэдэл нь өсөлт, төрөлт.",
+            reversed:
+              "Бүтээлч хаалт, өөрийгөө үл халамжлах, хэт хамаарал. Эх хайрын тэнцвэр алдагдах.",
+            desc: "Зөөлөн дэрэн дээр суусан хатан, тал хээрийн дунд. Сугар гаригийн тэмдэг, боловсорсон улаан буудай.",
+          },
+          {
+            id: 4,
+            name: "Эзэн хаан",
+            en: "The Emperor",
+            arcana: "major",
+            num: 4,
+            element: "Хонь",
+            keywords: ["эрх мэдэл", "бүтэц", "тогтвортой", "удирдлага"],
+            upright:
+              "Дэг журам, эрх мэдэл, тогтвортой суурь. Эцгийн дүр, манлайлал, хяналт. Логик, дүрэм журмаар замаа цэгцлэх цаг.",
+            reversed:
+              "Дарангуйлал, хатуу зан, уян хатан байдал дутах, эрх мэдлээ урвуулан ашиглах.",
+            desc: "Хуц толгойгоор чимэглэсэн чулуун сэнтийд сууна — Хонь ордны хатуу эрч хүч.",
+          },
+          {
+            id: 5,
+            name: "Дээд тахилч",
+            en: "The Hierophant",
+            arcana: "major",
+            num: 5,
+            element: "Үхэр",
+            keywords: ["уламжлал", "сургаал", "итгэл", "зөвлөгөө"],
+            upright:
+              "Уламжлал, оюун санааны сургаал, багш. Тогтсон тогтолцоо, итгэл үнэмшил, зөвлөгөө хайх. Нийтлэг үнэт зүйлд нийцэх.",
+            reversed:
+              "Догма эсэргүүцэх, өөрийн зам хайх, уламжлалаас ангижрах, чөлөөт сэтгэлгээ.",
+            desc: "Шашны удирдагч хоёр шавийг адисалж, гурвалсан загалмайтай таяг барина.",
+          },
+          {
+            id: 6,
+            name: "Хайрлагчид",
+            en: "The Lovers",
+            arcana: "major",
+            num: 6,
+            element: "Ихэр",
+            keywords: ["хайр", "сонголт", "эв нэгдэл", "үнэт зүйл"],
+            upright:
+              "Хайр, гүн холбоо, чухал сонголт. Зүрх сэтгэлийн нэгдэл, эв найрамдал. Үнэт зүйлдээ нийцсэн шийдвэр гаргах.",
+            reversed:
+              "Эв тогтворгүй байдал, буруу сонголт, үнэт зүйлийн зөрчил, харилцааны хагарал.",
+            desc: "Эрэгтэй эмэгтэй хоёр тэнгэр элчийн адислал дор зогсоно — диваажингийн дүр.",
+          },
+          {
+            id: 7,
+            name: "Тэрэг",
+            en: "The Chariot",
+            arcana: "major",
+            num: 7,
+            element: "Мэлхий",
+            keywords: ["ялалт", "хүсэл зориг", "хяналт", "тэмүүлэл"],
+            upright:
+              "Хүсэл зоригоор ялалт байгуулах. Эсрэг хүчнүүдийг хянаж, зорилгодоо хүрэх. Өөрийгөө захирах, тэмүүлэл.",
+            reversed:
+              "Хяналтаа алдах, зорилгогүй тэмцэл, түрэмгий байдал, чиглэл алдагдах.",
+            desc: "Дайчин хоёр сфинксээр татуулсан тэргэн дээр зогсоно — эсрэг тэсрэг хүчний эзэмшил.",
+          },
+          {
+            id: 8,
+            name: "Хүч чадал",
+            en: "Strength",
+            arcana: "major",
+            num: 8,
+            element: "Арслан",
+            keywords: ["зориг", "тэвчээр", "өрөвдөл", "дотоод хүч"],
+            upright:
+              "Зөөлөн хүч, тэвчээр, дотоод зориг. Хүчээр бус хайр энэрлээр ялах. Сэтгэлийн хөдөлгөөнөө номхотгох.",
+            reversed:
+              "Дотоод эргэлзээ, өөртөө итгэлгүй байдал, сэтгэлийн хяналт алдагдах.",
+            desc: "Эмэгтэй арслангийн амыг зөөлхөн хаана — биеийн бус сэтгэлийн хүч.",
+          },
+          {
+            id: 9,
+            name: "Даяанч",
+            en: "The Hermit",
+            arcana: "major",
+            num: 9,
+            element: "Охин",
+            keywords: ["дотоод эрэл", "ганцаардал", "мэргэн ухаан", "удирдамж"],
+            upright:
+              "Дотоод эрэл хайгуул, ганцаарчилсан эргэцүүлэл, мэргэн ухаан. Гэрлээ өөрөөсөө хайх цаг. Тайван, гүн сэтгэлгээ.",
+            reversed:
+              "Хэт ганцаардал, тусгаарлал, бусдаас зайлсхийх, дотоод дуугаа үл сонсох.",
+            desc: "Өндөр уулан дээр даяанч дэнлүү барина — дотоод гэрэлд хүрэх зам.",
+          },
+          {
+            id: 10,
+            name: "Хувь заяаны хүрд",
+            en: "Wheel of Fortune",
+            arcana: "major",
+            num: 10,
+            element: "Бархасбадь",
+            keywords: ["хувь заяа", "эргэлт", "мөчлөг", "өөрчлөлт"],
+            upright:
+              "Амьдралын хүрд эргэж байна. Аз, эргэлтийн цэг, мөчлөг. Өөрчлөлтийг хүлээн авах, урсгал дагах.",
+            reversed:
+              "Муу аз, эсэргүүцэл, хяналтгүй байдал, муу мөчлөгт гацах.",
+            desc: "Орчлонгийн хүрд тэнгэрт эргэлдэж, дөрвөн махбодын амьтад харна.",
+          },
+          {
+            id: 11,
+            name: "Шударга ёс",
+            en: "Justice",
+            arcana: "major",
+            num: 11,
+            element: "Жинлүүр",
+            keywords: ["шударга", "тэнцвэр", "үнэн", "хариуцлага"],
+            upright:
+              "Шударга ёс, тэнцвэр, үнэн. Үйлийн үрийн хууль — хийсэн зүйл буцаж ирнэ. Бодитой, шударга шийдвэр.",
+            reversed:
+              "Шударга бус байдал, хариуцлагаас зайлсхийх, тэнцвэргүй шийдвэр.",
+            desc: "Шударга ёсны дүр гарт сэлэм, жинлүүр барина — оюун ба тэнцвэр.",
+          },
+          {
+            id: 12,
+            name: "Дүүжлэгдсэн хүн",
+            en: "The Hanged Man",
+            arcana: "major",
+            num: 12,
+            element: "Ус",
+            keywords: ["золиос", "өөр өнцөг", "хүлээлт", "тэвших"],
+            upright:
+              "Өөр өнцгөөс харах, золиос гаргах, хүлээх. Зүйлийг орхих замаар олж авах. Тэвчээртэй хүлээлт.",
+            reversed:
+              "Дэмий золиос, гацал, эсэргүүцэл, хүлээх чадваргүй байдал.",
+            desc: "Хүн нэг хөлөөрөө модноос дүүжлэгдэж, тайван царайтай — сайн дурын золиос.",
+          },
+          {
+            id: 13,
+            name: "Үхэл",
+            en: "Death",
+            arcana: "major",
+            num: 13,
+            element: "Хилэнц",
+            keywords: ["төгсгөл", "хувирал", "шинэчлэл", "шилжилт"],
+            upright:
+              "Төгсгөл ба шинэ эхлэл. Хуучин нь үхэж, шинэ нь төрнө. Гүн хувирал, шилжилт. Бэлгэдэл нь шинэчлэл — биет үхэл бус.",
+            reversed:
+              "Өөрчлөлтөд эсэргүүцэх, хуучинд зууралдах, шилжилт удаашрах.",
+            desc: "Хар хуяг өмссөн морьтон, цагаан сарнай туг барина — шинэчлэлийн ариусал.",
+          },
+          {
+            id: 14,
+            name: "Дунд зэрэг",
+            en: "Temperance",
+            arcana: "major",
+            num: 14,
+            element: "Нум",
+            keywords: ["тэнцвэр", "зохицол", "тэвчээр", "холимог"],
+            upright:
+              "Тэнцвэр, дундаж зам, зохицол. Эсрэг зүйлсийг нэгтгэх урлаг. Тэвчээр, дунд замыг олох.",
+            reversed:
+              "Туйлшрал, тэнцвэргүй байдал, тэвчээр алдагдах, хэтрүүлэг.",
+            desc: "Тэнгэр элч хоёр аягатай усыг хооронд нь нэвт цутгана — зохицлын урлаг.",
+          },
+          {
+            id: 15,
+            name: "Чөтгөр",
+            en: "The Devil",
+            arcana: "major",
+            num: 15,
+            element: "Матар",
+            keywords: ["боолчлол", "хүсэл тачаал", "хараат", "материализм"],
+            upright:
+              "Боолчлол, хараат байдал, материаллаг тачаал. Өөрийгөө хүлсэн гинж — гэхдээ суларгахад чөлөөтэй. Сүүдрээ нүүр тулах.",
+            reversed:
+              "Гинжээ тайлах, ангижрах, хараат байдлаас гарах, эрх чөлөө.",
+            desc: "Эвэртэй дүр, доор нь гинжтэй хос — гэвч гинж сул, чөлөөлж болно.",
+          },
+          {
+            id: 16,
+            name: "Цамхаг",
+            en: "The Tower",
+            arcana: "major",
+            num: 16,
+            element: "Ангараг",
+            keywords: ["гэнэтийн", "сүйрэл", "илчлэлт", "өөрчлөлт"],
+            upright:
+              "Гэнэтийн эвдрэл, хуурамч суурь нурах, илчлэлт. Гэнэтийн өөрчлөлт хэдий хэцүү ч цэвэрлэлт авчирна.",
+            reversed:
+              "Сүйрлээс зайлсхийх, удаашруулсан өөрчлөлт, дотоод эргэлт.",
+            desc: "Аянгад цохиулсан цамхаг, дөл, унаж буй хоёр хүн — хуурамч бүтэц нурах.",
+          },
+          {
+            id: 17,
+            name: "Од",
+            en: "The Star",
+            arcana: "major",
+            num: 17,
+            element: "Хумх",
+            keywords: ["найдвар", "урам зориг", "ариусал", "итгэл"],
+            upright:
+              "Найдвар, итгэл, оюун санааны ариусал. Хүнд үеийн дараах амар амгалан. Урам зориг, шинэ боломж.",
+            reversed: "Найдвар алдрах, итгэлгүй байдал, урам хугарах, тасрал.",
+            desc: "Нүцгэн эмэгтэй усны эрэг дээр хоёр савнаас ус асгана, дээр нь оддын дор.",
+          },
+          {
+            id: 18,
+            name: "Сар",
+            en: "The Moon",
+            arcana: "major",
+            num: 18,
+            element: "Загас",
+            keywords: ["хий үзэгдэл", "айдас", "далд ухамсар", "төөрөгдөл"],
+            upright:
+              "Төөрөгдөл, айдас, далд ухамсрын дуудлага. Бүх зүйл харагдсанаараа биш. Зөн совин ба хий үзэгдлийн хооронд.",
+            reversed: "Төөрөгдөл арилах, үнэн илчлэгдэх, айдсыг даван туулах.",
+            desc: "Сарны гэрэлд хоёр нохой улина, усан доороос хорхой гарч ирнэ — далд айдас.",
+          },
+          {
+            id: 19,
+            name: "Нар",
+            en: "The Sun",
+            arcana: "major",
+            num: 19,
+            element: "Нар",
+            keywords: ["баяр баясгалан", "амжилт", "эрч хүч", "тодорхой"],
+            upright:
+              "Баяр баясгалан, амжилт, тодорхой байдал, эрч хүч. Амьдралын гэрэл, эерэг энерги. Бүх зүйл тодрох цаг.",
+            reversed:
+              "Түр зуурын бүүдгэр байдал, хэт өөдрөг үзэл, баяр баясгалан хойшлох.",
+            desc: "Хүүхэд цагаан морь унаж, нар туяагаа цацна, наранцэцэг дэлгэрнэ.",
+          },
+          {
+            id: 20,
+            name: "Шүүлт",
+            en: "Judgement",
+            arcana: "major",
+            num: 20,
+            element: "Гал",
+            keywords: ["сэргэлт", "дуудлага", "өршөөл", "шинэчлэл"],
+            upright:
+              "Сэргэлт, дотоод дуудлага, шинэ амьдрал. Өнгөрснийг үнэлж, дээшлэх. Өршөөл, чөлөөлөлт.",
+            reversed:
+              "Өөрийгөө шүүх, эргэлзээ, дуудлагыг үл сонсох, өнгөрсөнд гацах.",
+            desc: "Тэнгэр элч бүрээ үлээж, оршуулгаас хүмүүс босно — сэргэлтийн дуудлага.",
+          },
+          {
+            id: 21,
+            name: "Ертөнц",
+            en: "The World",
+            arcana: "major",
+            num: 21,
+            element: "Санчир",
+            keywords: ["төгсгөл", "бүрэн бүтэн", "амжилт", "нэгдэл"],
+            upright:
+              "Мөчлөгийн төгсгөл, бүрэн бүтэн байдал, амжилт. Зорилгодоо хүрэх, нэгдэл. Шинэ мөчлөгийн босго.",
+            reversed:
+              "Дуусаагүй хэрэг, төгсгөлд хүрэхгүй байх, гацал, бүрэн бус байдал.",
+            desc: "Бүжигчин дугуй цэцгэн хүрээний дунд, дөрвөн булан дахь махбодын амьтад.",
+          },
+        ];
+
+        // Minor Arcana — дөрвөн иж бүрдэл
+        const SUITS = {
+          wands: {
+            name: "Бороохой",
+            en: "Wands",
+            element: "Гал",
+            theme: "эрч хүч, ажил хэрэг, бүтээл, тэмүүлэл",
+          },
+          cups: {
+            name: "Аяга",
+            en: "Cups",
+            element: "Ус",
+            theme: "сэтгэл хөдлөл, хайр, харилцаа, зөн совин",
+          },
+          swords: {
+            name: "Сэлэм",
+            en: "Swords",
+            element: "Агаар",
+            theme: "оюун, зөрчил, үнэн, шийдвэр",
+          },
+          pentacles: {
+            name: "Зоос",
+            en: "Pentacles",
+            element: "Газар",
+            theme: "материаллаг байдал, ажил, мөнгө, эрүүл мэнд",
+          },
+        };
+
+        const NUMBER_MEANINGS = {
+          1: {
+            name: "Тэг (Ace)",
+            up: "цэвэр эх үүсвэр, шинэ боломж, эхлэл",
+            rev: "боломж алдах, эхлэл саатах",
+          },
+          2: {
+            name: "Хоёр",
+            up: "тэнцвэр, сонголт, түншлэл",
+            rev: "тэнцвэргүй байдал, эргэлзээ",
+          },
+          3: {
+            name: "Гурав",
+            up: "өсөлт, хамтын ажиллагаа, илрэл",
+            rev: "хойшлогдол, зохицолгүй байдал",
+          },
+          4: {
+            name: "Дөрөв",
+            up: "тогтвор, суурь, амралт",
+            rev: "зогсонги байдал, тогтворгүй",
+          },
+          5: {
+            name: "Тав",
+            up: "зөрчил, сорилт, өөрчлөлт",
+            rev: "сорилтыг даван туулах, эвлэрэл",
+          },
+          6: {
+            name: "Зургаа",
+            up: "зохицол, өгөөмөр сэтгэл, ялалт",
+            rev: "тэнцвэр алдагдах, өрөнд орох",
+          },
+          7: {
+            name: "Долоо",
+            up: "үнэлгээ, тэвчээр, эргэцүүлэл",
+            rev: "эргэлзээ, дотоод тэмцэл",
+          },
+          8: {
+            name: "Найм",
+            up: "хөдөлгөөн, ур чадвар, ахиц",
+            rev: "удаашрал, чиглэл алдагдах",
+          },
+          9: {
+            name: "Ес",
+            up: "хүлээлт, ойртсон зорилго, биелэлт",
+            rev: "ганцаардал, сэтгэл түгшил",
+          },
+          10: {
+            name: "Арав",
+            up: "дуусгал, бүрэн байдал, ачаа",
+            rev: "хэт ачаалал, мөчлөг дуусахгүй",
+          },
+        };
+
+        const COURT_MEANINGS = {
+          page: {
+            name: "Хуудас (Page)",
+            up: "сурагч, мэдээ, шинэ сонирхол, гэнэн урам",
+            rev: "төлөвшөөгүй, хариуцлагагүй",
+          },
+          knight: {
+            name: "Баатар (Knight)",
+            up: "үйлдэл, тэмүүлэл, эрч хүчтэй хөдөлгөөн",
+            rev: "яаруу, тогтворгүй, хэт түрэмгий",
+          },
+          queen: {
+            name: "Хатан (Queen)",
+            up: "боловсорсон, халамжтай, дотоод эзэмшил",
+            rev: "хэт хамаарал, мэдрэмжийн тэнцвэргүй",
+          },
+          king: {
+            name: "Хаан (King)",
+            up: "удирдлага, эзэмшил, гадаад эрх мэдэл",
+            rev: "хяналтгүй, дарангуйлал, хатуу зан",
+          },
+        };
+
+        // Minor arcana автоматаар үүсгэх
+        function buildMinorArcana() {
+          const cards = [];
+          let id = 22;
+          for (const [suitKey, suit] of Object.entries(SUITS)) {
+            // 1-10
+            for (let n = 1; n <= 10; n++) {
+              const num = NUMBER_MEANINGS[n];
+              cards.push({
+                id: id++,
+                name: `${suit.name} ${num.name}`,
+                en: `${n === 1 ? "Ace" : n} of ${suit.en}`,
+                arcana: "minor",
+                suit: suitKey,
+                num: n,
+                element: suit.element,
+                keywords: [suit.theme.split(",")[0].trim()],
+                upright: `${suit.name} (${suit.element} — ${suit.theme}) орчинд ${num.up}. ${suit.theme.split(",")[0].trim().charAt(0).toUpperCase() + suit.theme.split(",")[0].trim().slice(1)}-ийн салбарт энэ энерги илэрнэ.`,
+                reversed: `${suit.name} орчинд ${num.rev}. Энэ нь ${suit.theme}-ийн хүрээнд саатал, тэнцвэргүй байдлыг илтгэнэ.`,
+                desc: `${suit.name} иж бүрдлийн ${num.name} — ${suit.element} махбодын эрч хүч.`,
+              });
+            }
+            // Court
+            for (const [courtKey, court] of Object.entries(COURT_MEANINGS)) {
+              cards.push({
+                id: id++,
+                name: `${suit.name} ${court.name}`,
+                en: `${court.name.split(" ")[0]} of ${suit.en}`,
+                arcana: "minor",
+                suit: suitKey,
+                court: courtKey,
+                element: suit.element,
+                keywords: [suit.theme.split(",")[0].trim()],
+                upright: `${suit.name}-ийн ${court.name}: ${court.up}. ${suit.theme}-ийн салбарт илэрдэг хүн эсвэл энерги.`,
+                reversed: `${suit.name}-ийн ${court.name} (урвуу): ${court.rev}.`,
+                desc: `${suit.name} ордны ${court.name} — ${suit.element} махбод.`,
+              });
+            }
+          }
+          return cards;
+        }
+
+        const ALL_CARDS = [...MAJOR_ARCANA, ...buildMinorArcana()];
+
+        // Зарал (spreads)
+        const SPREADS = [
+          {
+            id: "single",
+            name: "Нэг хөзөр",
+            count: 1,
+            desc: "Өдрийн чиглэл эсвэл нэг асуултын хурдан хариулт.",
+            positions: ["Хариулт / Чиглэл"],
+          },
+          {
+            id: "three",
+            name: "Гурван хөзөр",
+            count: 3,
+            desc: "Өнгөрсөн – Одоо – Ирээдүй, эсвэл Нөхцөл – Үйлдэл – Үр дүн.",
+            positions: ["Өнгөрсөн", "Одоо", "Ирээдүй"],
+          },
+          {
+            id: "celtic",
+            name: "Келтийн загалмай",
+            count: 10,
+            desc: "Хамгийн дэлгэрэнгүй сонгодог зарал — нөхцөл байдлыг бүх талаас нь шинжилнэ.",
+            positions: [
+              "Одоогийн нөхцөл",
+              "Сорилт / саад",
+              "Үндэс (далд ухамсар)",
+              "Өнгөрсөн",
+              "Боломжит ирээдүй",
+              "Ойрын ирээдүй",
+              "Таны хандлага",
+              "Гадаад нөлөө",
+              "Найдвар ба айдас",
+              "Эцсийн үр дүн",
+            ],
+          },
+        ];
+
+        window.TAROT = { ALL_CARDS, MAJOR_ARCANA, SUITS, SPREADS };
+      })();
+    </script>
+    <script>
+      /* ===== Сэлэнгэ Таро — апп логик ===== */
+      const { ALL_CARDS, MAJOR_ARCANA, SUITS, SPREADS } = window.TAROT;
+
+      // Хөзөр бүрд глиф (бэлгэдэл) оноох
+      const SUIT_GLYPH = { wands: "🜂", cups: "🜄", swords: "🜁", pentacles: "🜃" };
+      function glyphFor(c) {
+        if (c.arcana === "major")
+          return [
+            "🌀",
+            "✦",
+            "☽",
+            "♀",
+            "✜",
+            "☩",
+            "♡",
+            "⚔",
+            "🦁",
+            "✧",
+            "☸",
+            "⚖",
+            "⩜",
+            "☠",
+            "⚗",
+            "⛓",
+            "🜨",
+            "★",
+            "☾",
+            "☀",
+            "♆",
+            "🌍",
+          ][c.num];
+        return SUIT_GLYPH[c.suit] || "✦";
+      }
+
+      // ---- Туслахууд ----
+      function shuffle(a) {
+        a = a.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function todaySeed() {
+        const d = new Date();
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      }
+      function seededPick(seed) {
+        // өдрийн тогтмол хөзөр
+        let x = Math.sin(seed) * 10000;
+        x = x - Math.floor(x);
+        const idx = Math.floor(x * ALL_CARDS.length);
+        const rev = (Math.sin(seed * 2.7) * 10000) % 1 > 0.62;
+        return { card: ALL_CARDS[idx], reversed: rev };
+      }
+      function mnDate() {
+        const m = [
+          "1-р сар",
+          "2-р сар",
+          "3-р сар",
+          "4-р сар",
+          "5-р сар",
+          "6-р сар",
+          "7-р сар",
+          "8-р сар",
+          "9-р сар",
+          "10-р сар",
+          "11-р сар",
+          "12-р сар",
+        ];
+        const d = new Date();
+        return `${d.getFullYear()} оны ${m[d.getMonth()]}ын ${d.getDate()}`;
+      }
+      function greetByTime() {
+        const h = new Date().getHours();
+        if (h < 5) return "Шөнийн амар амгалан";
+        if (h < 12) return "Өглөөний мэнд";
+        if (h < 18) return "Өдрийн мэнд";
+        return "Оройн мэнд";
+      }
+
+      // ---- Хөзрийн HTML ----
+      function cardFaceHTML(c, reversed, position) {
+        return `<div class="tarot-card flipped" >
+    <div class="tc-inner">
+      <div class="tc-face tc-back"><span class="tc-back-mark">✦</span></div>
+      <div class="tc-face tc-front${reversed ? " reversed" : ""}">
+        <span class="tc-glyph">${glyphFor(c)}</span>
+        <span class="tc-name">${c.name}</span>
+        ${reversed ? '<span class="tc-rev-tag">урвуу</span>' : ""}
+        ${position ? `<span class="tc-pos">${position}</span>` : ""}
+      </div>
+    </div></div>`;
+      }
+      function flipDeckHTML(spread) {
+        // нүүрээ хараагүй (flip хийх) хөзрүүд
+        let h = '<div class="deck-area">';
+        for (let i = 0; i < spread.count; i++) {
+          h += `<div class="card-slot"><div class="tarot-card" data-i="${i}">
+      <div class="tc-inner">
+        <div class="tc-face tc-back"><span class="tc-back-mark">✦</span></div>
+        <div class="tc-face tc-front"></div>
+      </div></div>
+      ${spread.count > 1 ? `<span class="slot-label">${spread.positions[i]}</span>` : ""}
+    </div>`;
+        }
+        return h + "</div>";
+      }
+
+      // ---- Тайлбар render ----
+      function readingCardHTML(c, reversed, position) {
+        const text = reversed ? c.reversed : c.upright;
+        const keys = (c.keywords || [])
+          .map((k) => `<span class="key">${k}</span>`)
+          .join("");
+        return `<div class="read-card">
+    <div class="rc-head">
+      <span class="rc-glyph">${glyphFor(c)}</span>
+      <div>
+        ${position ? `<div class="rc-pos">${position}</div>` : ""}
+        <div class="rc-name">${c.name}${reversed ? '<span class="rev">урвуу</span>' : ""}</div>
+      </div>
+    </div>
+    <div class="rc-keys">${keys}</div>
+    <div class="rc-text">${text}</div>
+    <div class="rc-desc">🜔 Дүрс: ${c.desc}</div>
+  </div>`;
+      }
+
+      // ===== AI хариулт (дараа Google Cloud-д залгах цэг) =====
+      // Одоо: дотоод дүрэмд тулгуурласан синтез. Дараа: API руу шилжүүлнэ.
+      async function synthesize(question, drawn, spread) {
+        // drawn = [{card,reversed,position}]
+        await new Promise((r) => setTimeout(r, 700)); // эргэцүүлж буй мэт
+        let intro = question
+          ? `<p style="color:var(--ink-soft);font-style:italic;margin-bottom:6px">Чиний асуулт: «${escapeHtml(question)}»</p>`
+          : "";
+        let synth =
+          '<div class="read-card"><div class="rc-name" style="font-size:20px;margin-bottom:10px">✧ Нэгтгэсэн тайлал</div><div class="rc-text">';
+        if (spread.id === "single") {
+          const d = drawn[0];
+          synth +=
+            `Энэ мөчид ${d.card.name}${d.reversed ? " (урвуу)" : ""} чамд гарч ирлээ. ` +
+            `Энэ нь ${(d.card.keywords || []).slice(0, 2).join(", ")} -ийн эрчмийг авчирч байна. ` +
+            `${d.reversed ? "Урвуу байрлал нь эдгээр чанарыг дотогшоо харах, эсвэл түр саатсаныг сануулна. " : ""}` +
+            `Өнөөдөр энэ утгыг бодит амьдралдаа хэрхэн харж байгаагаа ажигла.`;
+        } else if (spread.id === "three") {
+          synth +=
+            `<b>${drawn[0].position}:</b> ${drawn[0].card.name}${drawn[0].reversed ? " (урвуу)" : ""} нь чиний ${question ? "асуултын" : ""} эхлэлийг харуулна. ` +
+            `<b>${drawn[1].position}:</b> ${drawn[1].card.name}${drawn[1].reversed ? " (урвуу)" : ""} одоогийн гол эрчим. ` +
+            `<b>${drawn[2].position}:</b> ${drawn[2].card.name}${drawn[2].reversed ? " (урвуу)" : ""} рүү чиглэж байна. ` +
+            `Гурвыг хооронд нь холбоход: ${drawn[0].card.keywords[0]}-ээс ${drawn[2].card.keywords[0]} рүү шилжих зам харагдаж байна.`;
+        } else {
+          synth +=
+            `Энэ зарал нь нөхцөл байдлыг олон талаас харуулж байна. Гол тэнхлэг нь ` +
+            `<b>${drawn[0].card.name}</b> (одоо) ба <b>${drawn[1].card.name}</b> (сорилт). ` +
+            `Эцсийн чиглэл <b>${drawn[9].card.name}</b> руу хандаж буй нь анхаарал татна. ` +
+            `Хөзөр бүрийг доороос дэлгэрэнгүй уншаад өөрийн нөхцөлд тааруул.`;
+        }
+        synth += "</div></div>";
+        return intro + synth;
+      }
+
+      function escapeHtml(s) {
+        return s.replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+      }
+
+      /* ====== Гол App объект ====== */
+      const App = {
+        go(screen) {
+          document
+            .querySelectorAll(".screen")
+            .forEach((s) => s.classList.remove("active"));
+          const el = document.getElementById(
+            "screen-" + (screen === "home" ? "home" : screen),
+          );
+          if (el) el.classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (screen === "ask") this.initAsk();
+          if (screen === "daily") this.initDaily();
+          if (screen === "learn") this.initLearn();
+          if (screen === "library") this.initLibrary();
+          if (screen === "scan") this.initScan();
+        },
+
+        // --- Өдрийн хөзөр ---
+        initDaily() {
+          document.getElementById("daily-date").textContent = mnDate();
+          const saved = this._dailyDrawn;
+          const out = document.getElementById("daily-out");
+          const cta = document.getElementById("daily-cta");
+          const deck = document.getElementById("daily-deck");
+          if (saved) {
+            deck.innerHTML = "";
+            out.innerHTML = "";
+            cta.style.display = "none";
+            this._renderDaily(saved);
+            return;
+          }
+          deck.innerHTML = flipDeckHTML(SPREADS[0]);
+          out.innerHTML = "";
+          cta.style.display = "block";
+        },
+        drawDaily() {
+          const pick = seededPick(todaySeed());
+          this._dailyDrawn = pick;
+          document.getElementById("daily-cta").style.display = "none";
+          const deck = document.getElementById("daily-deck");
+          deck.innerHTML = `<div class="card-slot">${cardFaceHTML(pick.card, pick.reversed)}</div>`;
+          this._renderDaily(pick);
+        },
+        _renderDaily(pick) {
+          const deck = document.getElementById("daily-deck");
+          deck.innerHTML = `<div class="card-slot">${cardFaceHTML(pick.card, pick.reversed)}</div>`;
+          document.getElementById("daily-out").innerHTML =
+            readingCardHTML(pick.card, pick.reversed) +
+            `<div class="center mt"><button class="btn btn-ghost" onclick="App.openCard(${pick.card.id})">Дэлгэрэнгүй үзэх</button></div>`;
+        },
+
+        // --- Асуулт ---
+        initAsk() {
+          const sp = document.getElementById("ask-spreads");
+          sp.innerHTML = SPREADS.map(
+            (s) => `<div class="choice" onclick="App.askDraw('${s.id}')">
+      <span class="cnt">${s.count} хөзөр</span>
+      <h4>${s.name}</h4><p>${s.desc}</p></div>`,
+          ).join("");
+          document.getElementById("ask-deck").innerHTML = "";
+          document.getElementById("ask-out").innerHTML = "";
+        },
+        async askDraw(spreadId) {
+          const spread = SPREADS.find((s) => s.id === spreadId);
+          const q = document.getElementById("ask-q").value.trim();
+          const deck = document.getElementById("ask-deck");
+          const out = document.getElementById("ask-out");
+          document.getElementById("ask-spreads").innerHTML = "";
+          // flip animation
+          deck.innerHTML = flipDeckHTML(spread);
+          out.innerHTML = "";
+          const drawnCards = shuffle(ALL_CARDS)
+            .slice(0, spread.count)
+            .map((card, i) => ({
+              card,
+              reversed: Math.random() < 0.35,
+              position: spread.positions[i],
+            }));
+          // нэг нэгээр нь эргүүлэх
+          const cardEls = deck.querySelectorAll(".tarot-card");
+          for (let i = 0; i < drawnCards.length; i++) {
+            await new Promise((r) => setTimeout(r, 260));
+            const d = drawnCards[i];
+            const front = cardEls[i].querySelector(".tc-front");
+            front.className =
+              "tc-face tc-front" + (d.reversed ? " reversed" : "");
+            front.innerHTML = `<span class="tc-glyph">${glyphFor(d.card)}</span>
+        <span class="tc-name">${d.card.name}</span>
+        ${d.reversed ? '<span class="tc-rev-tag">урвуу</span>' : ""}`;
+            cardEls[i].classList.add("flipped");
+          }
+          // тайлбар
+          out.innerHTML =
+            '<div class="thinking"><div class="spinner"></div>Хөзрийн уялдааг эргэцүүлж байна...</div>';
+          const synth = await synthesize(q, drawnCards, spread);
+          let html = synth;
+          drawnCards.forEach((d) => {
+            html += readingCardHTML(
+              d.card,
+              d.reversed,
+              spread.count > 1 ? d.position : null,
+            );
+          });
+          html += `<div class="center mt"><button class="btn btn-ghost" onclick="App.go('ask')">Дахин асуух</button></div>`;
+          out.innerHTML = html;
+          out.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+
+        // --- Хөзөр таних ---
+        initScan() {
+          const file = document.getElementById("scan-file");
+          const zone = document.getElementById("scan-zone");
+          const prev = document.getElementById("preview");
+          const res = document.getElementById("scan-result");
+          file.onchange = (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            const url = URL.createObjectURL(f);
+            prev.src = url;
+            prev.style.display = "block";
+            res.innerHTML = `<div class="thinking mt"><div class="spinner"></div>Зургийг шинжилж байна...</div>`;
+            setTimeout(() => {
+              res.innerHTML = `<div class="read-card mt"><div class="rc-text">
+          📷 Зураг хүлээн авлаа. <b>Автомат таних</b> (камераар хөзрийг өөрөө таних) функц дараагийн хувилбарт Google Cloud Vision-оор холбогдоно.
+          <br><br>Одоохондоо доорх хайлтаас гарсан хөзрийнхөө нэрийг сонгоход бүрэн тайлбарыг харуулна.</div></div>`;
+              document.getElementById("scan-search").focus();
+            }, 900);
+          };
+          // нэрээр хайх
+          const search = document.getElementById("scan-search");
+          const matches = document.getElementById("scan-matches");
+          search.oninput = () => {
+            const q = search.value.trim().toLowerCase();
+            if (!q) {
+              matches.innerHTML = "";
+              return;
+            }
+            const found = ALL_CARDS.filter(
+              (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.en.toLowerCase().includes(q) ||
+                (c.keywords || []).some((k) => k.toLowerCase().includes(q)),
+            ).slice(0, 8);
+            matches.innerHTML =
+              found
+                .map(
+                  (
+                    c,
+                  ) => `<div class="match-item" onclick="App.openCard(${c.id})">
+        <span class="mi-glyph">${glyphFor(c)}</span>
+        <div><div class="mi-name">${c.name}</div><div class="mi-en">${c.en}</div></div></div>`,
+                )
+                .join("") || '<p class="thinking">Хөзөр олдсонгүй</p>';
+          };
+          document.getElementById("scan-search").value = "";
+          matches.innerHTML = "";
+          prev.style.display = "none";
+          res.innerHTML = "";
+        },
+
+        // --- Сурах ---
+        initLearn() {
+          const list = document.getElementById("learn-list");
+          list.innerHTML = LESSONS.map(
+            (l, i) => `<div class="lesson" id="lesson-${i}">
+      <div class="lesson-h" onclick="App.toggleLesson(${i})">
+        <h4>${l.title}</h4><span class="arrow">›</span></div>
+      <div class="lesson-body"><div class="lesson-inner">${l.body}</div></div>
+    </div>`,
+          ).join("");
+        },
+        toggleLesson(i) {
+          document.getElementById("lesson-" + i).classList.toggle("open");
+        },
+
+        // --- Сан ---
+        initLibrary() {
+          this._renderLib(ALL_CARDS);
+          const s = document.getElementById("lib-search");
+          s.value = "";
+          s.oninput = () => {
+            const q = s.value.trim().toLowerCase();
+            const f = ALL_CARDS.filter(
+              (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.en.toLowerCase().includes(q) ||
+                (c.keywords || []).some((k) => k.toLowerCase().includes(q)),
+            );
+            this._renderLib(f);
+          };
+        },
+        _renderLib(cards) {
+          document.getElementById("lib-grid").innerHTML = cards
+            .map(
+              (c) => `<div class="lib-card" onclick="App.openCard(${c.id})">
+      <span class="lc-glyph">${glyphFor(c)}</span><span class="lc-name">${c.name}</span></div>`,
+            )
+            .join("");
+        },
+
+        // --- Modal ---
+        openCard(id) {
+          const c = ALL_CARDS.find((x) => x.id === id);
+          const arc =
+            c.arcana === "major"
+              ? "Их Аркана"
+              : `Бага Аркана · ${SUITS[c.suit].name}`;
+          document.getElementById("modal-box").innerHTML = `
+      <button class="modal-close" onclick="App.closeModal()">×</button>
+      <div class="center" style="margin-bottom:8px">
+        <div style="font-size:46px;filter:drop-shadow(0 0 16px rgba(157,123,255,.5))">${glyphFor(c)}</div>
+        <div class="rc-pos">${arc} · ${c.en}</div>
+        <h2 style="font-family:var(--display);font-weight:400;font-size:28px;margin-top:4px">${c.name}</h2>
+        <div style="color:var(--ink-dim);font-size:14px;margin-top:4px">Махбод: ${c.element}</div>
+      </div>
+      <div class="rc-keys" style="justify-content:center">${(c.keywords || []).map((k) => `<span class="key">${k}</span>`).join("")}</div>
+      <h5 style="font-family:var(--display);color:var(--gold);margin:18px 0 4px">☉ Босоо утга</h5>
+      <div class="rc-text" style="font-size:16px">${c.upright}</div>
+      <h5 style="font-family:var(--display);color:var(--rose);margin:18px 0 4px">☋ Урвуу утга</h5>
+      <div class="rc-text" style="font-size:16px">${c.reversed}</div>
+      <div class="rc-desc">🜔 Дүрс: ${c.desc}</div>`;
+          document.getElementById("modal").classList.add("show");
+        },
+        closeModal() {
+          document.getElementById("modal").classList.remove("show");
+        },
+
+        init() {
+          document.getElementById("greet-title").textContent = greetByTime();
+          this.go("home");
+        },
+      };
+
+      /* ====== Сургалтын агуулга ====== */
+      const LESSONS = [
+        {
+          title: "1 · Таро гэж юу вэ?",
+          body: `<p>Таро бол 78 хөзрөөс бүрдэх бэлгэдлийн систем. Энэ нь ирээдүйг "зөгнөх" биш, харин <b>одоогийн нөхцөл байдал, дотоод сэтгэлээ эргэцүүлэх</b> толь юм.</p>
+    <h5>Хоёр хэсэг</h5>
+    <ul><li><b>Их Аркана (22)</b> — амьдралын том сэдэв, хувь заяаны хичээлүүд (Тэнэг → Ертөнц).</li>
+    <li><b>Бага Аркана (56)</b> — өдөр тутмын явдал. Дөрвөн иж бүрдэлд хуваагдана.</li></ul>
+    <h5>Дөрвөн иж бүрдэл</h5>
+    <ul><li>🜂 <b>Бороохой</b> — Гал: эрч хүч, ажил, тэмүүлэл</li>
+    <li>🜄 <b>Аяга</b> — Ус: сэтгэл хөдлөл, хайр, харилцаа</li>
+    <li>🜁 <b>Сэлэм</b> — Агаар: оюун, үнэн, зөрчил</li>
+    <li>🜃 <b>Зоос</b> — Газар: мөнгө, бие, материаллаг ертөнц</li></ul>`,
+        },
+
+        {
+          title: "2 · Хөзрөө хэрхэн бэлдэх вэ",
+          body: `<h5>Шинэ багц</h5>
+    <p>Шинэ хөзрөө гартаа барьж, өөрийн эрчээр "цэнэглэ". Олон уламжлалд хөзрийг гартаа атгаж, асуудлаа бодож зурайдаг.</p>
+    <h5>Холих (shuffle)</h5>
+    <ul><li>Асуултаа толгойдоо тодорхой барь.</li>
+    <li>Сэтгэл амар, амьсгал тэгш байх үед хольж эхэл.</li>
+    <li>Зогсох мэдрэмж төрөхөд холихоо боль.</li></ul>
+    <h5>Тайрах (cut)</h5>
+    <p>Багцыг зүүн гараар гурав хуваагаад дахин нэгтгэ — энэ нь зөн совингоо холбох уламжлалт алхам.</p>`,
+        },
+
+        {
+          title: "3 · Хөзрийг хэрхэн дэлгэх вэ",
+          body: `<p>Хольсныхоо дараа дээрээс нь шаардлагатай тооны хөзрийг авч, зарлын байрлалд тавина.</p>
+    <h5>Босоо ба урвуу</h5>
+    <p>Хөзөр тэнгэр харж <b>босоо</b> (шууд утга), эсвэл толгойгоороо <b>урвуу</b> (саатсан, дотогшоо, эсрэг тал) гарч болно. Эхлэгчид зөвхөн босоо утгаар уншиж эхэлж болно.</p>
+    <h5>Уншлагын дараалал</h5>
+    <ol style="margin-left:20px"><li>Эхлээд бүх хөзрөө нэг дор хараад ерөнхий мэдрэмжээ ав.</li>
+    <li>Дараа нь байрлал бүрийг дангаар нь унш.</li>
+    <li>Эцэст нь хөзрүүдийг хооронд нь холбож <b>нэг түүх</b> болго.</li></ol>`,
+        },
+
+        {
+          title: "4 · Зарал (spread) — байрлалууд",
+          body: `<h5>Нэг хөзөр</h5>
+    <p>Хамгийн энгийн. Өдрийн чиглэл, эсвэл "тийм/үгүй" биш нээлттэй асуултад.</p>
+    <h5>Гурван хөзөр</h5>
+    <p>Хамгийн түгээмэл. Уян хатан утгатай:</p>
+    <ul><li>Өнгөрсөн – Одоо – Ирээдүй</li><li>Нөхцөл – Үйлдэл – Үр дүн</li><li>Бие – Сэтгэл – Сүнс</li></ul>
+    <h5>Келтийн загалмай (10 хөзөр)</h5>
+    <p>Хамгийн дэлгэрэнгүй сонгодог зарал. Одоогийн нөхцөл, сорилт, үндэс, өнгөрсөн, боломж, ирээдүй, хандлага, гадаад нөлөө, найдвар/айдас, эцсийн үр дүнг бүгдийг хамарна.</p>`,
+        },
+
+        {
+          title: "5 · Хэрхэн тайлбарлах вэ",
+          body: `<h5>3 алхам</h5>
+    <ol style="margin-left:20px">
+    <li><b>Юу харагдаж байна?</b> Хөзрийн зураг, өнгө, дүрсийг ажигла. Эхний мэдрэмж чухал.</li>
+    <li><b>Уламжлалт утга</b> юу вэ? (энэ апп-ын сан туслана)</li>
+    <li><b>Миний нөхцөлд</b> юу гэсэн үг вэ? Асуулттайгаа холбо.</li></ol>
+    <h5>Зөвлөгөө</h5>
+    <ul><li>Цээжилснээ давтахаас илүү <b>мэдрэмжтэйгээ хослуул</b>.</li>
+    <li>Тэмдэглэлийн дэвтэр хөтөл — нэг хөзрийг өдөр бүр татаж ажиглах нь хурдан сургадаг.</li>
+    <li>"Муу" хөзөр гэж байхгүй — Үхэл = хувирал, Цамхаг = цэвэрлэлт.</li></ul>
+    <p style="margin-top:12px;font-style:italic;color:var(--ink-dim)">Таро бол хариулт өгдөггүй, харин зөв асуулт асуухад чинь тусалдаг.</p>`,
+        },
+      ];
+
+      window.addEventListener("DOMContentLoaded", () => App.init());
+      window.App = App;
+
+      /* ===== Од анивчуулах canvas ===== */
+      (function () {
+        const cv = document.getElementById("stars"),
+          ctx = cv.getContext("2d");
+        let stars = [];
+        function resize() {
+          cv.width = innerWidth;
+          cv.height = innerHeight;
+          stars = [];
+          const n = Math.min(
+            140,
+            Math.floor((innerWidth * innerHeight) / 9000),
+          );
+          for (let i = 0; i < n; i++)
+            stars.push({
+              x: Math.random() * cv.width,
+              y: Math.random() * cv.height,
+              r: Math.random() * 1.2 + 0.2,
+              t: Math.random() * Math.PI * 2,
+              s: Math.random() * 0.02 + 0.005,
+            });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          for (const s of stars) {
+            s.t += s.s;
+            const a = 0.3 + Math.abs(Math.sin(s.t)) * 0.7;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, 7);
+            ctx.fillStyle = `rgba(227,210,160,${a})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(draw);
+        }
+        resize();
+        draw();
+        addEventListener("resize", resize);
+      })();
+    </script>
+  </body>
+</html>
